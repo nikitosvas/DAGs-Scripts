@@ -1,0 +1,30 @@
+stages:
+    - build
+    - test
+    - deploy
+
+stage_build:
+    stage: build
+    image: ubuntu:22.04
+    tags:
+        - gitlab-docker
+    script:
+        - bash /gitlab_file/install_tmp1.sh
+    artifacts:
+      paths:
+        - ./*.py
+        - ./variables.env
+
+stage_test:
+    stage: test
+    tags:
+        - airdev-node-1
+    script: 
+        - NAMEFILE=$(<variables.env);cp -fr *.py /dags/$NAMEFILE
+
+stage_deploy:
+    stage: deploy
+    tags: 
+        - air-node-1
+    script:
+        - NAMEFILE=$(<variables.env);cp -fr *.py /dags/$NAMEFILE
